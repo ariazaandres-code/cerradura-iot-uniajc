@@ -50,14 +50,14 @@
             margin-bottom: 40px;
         }
 
-        /* PERSONAJE (SVG para que no falle la imagen) */
+        /* PERSONAJE */
         .character-box {
             width: 120px;
             position: relative;
             z-index: 2;
         }
 
-        /* CELULAR REALISTA EN LA MANO */
+        /* CELULAR EN LA MANO */
         .phone-hand {
             position: absolute;
             width: 22px;
@@ -194,18 +194,19 @@
         const escena = document.getElementById("escena_master");
         const status = document.getElementById("status");
 
-        // Animación de señal
         charBox.classList.add("sending");
         status.innerHTML = "PROCESANDO...";
 
-        // Petición al servidor
-        var datos = "id=134&c=cerradura123&v=" + valor;
-        fetch("http://cygnus.uniajc.edu.co/iotc/edispositivo.php", {
-            method: "POST",
-            headers: { "Content-Type": "application/x-www-form-urlencoded" },
-            body: datos,
-            mode: "no-cors"
-        }).then(() => {
+        // Usamos un proxy para permitir la comunicación HTTPS -> HTTP
+        const proxy = "https://api.allorigins.win/get?url=";
+        const target = encodeURIComponent("http://cygnus.uniajc.edu.co/iotc/edispositivo.php?id=134&c=cerradura123&v=" + valor);
+
+        fetch(proxy + target)
+        .then(response => {
+            if (response.ok) return response.json();
+            throw new Error('Error en la red.');
+        })
+        .then(() => {
             setTimeout(() => {
                 charBox.classList.remove("sending");
                 if(valor === 1) {
@@ -216,6 +217,11 @@
                     status.innerHTML = "ESTADO: <span style='color:#ff1744'>CERRADO</span>";
                 }
             }, 600);
+        })
+        .catch(error => {
+            console.error('Hubo un problema:', error);
+            status.innerHTML = "ERROR DE CONEXIÓN";
+            charBox.classList.remove("sending");
         });
     }
 </script>
